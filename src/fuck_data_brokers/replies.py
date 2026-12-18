@@ -18,6 +18,26 @@ SUPPRESSION = (r'\b(?:your (?:personal )?(?:data|information|listing|record|prof
 
 EXTRA_DETAILS = r'(?:additional|more|further) (?:information|details|identifiers)\b'
 
+# Issue 199: a form redirect is often written in the passive, and the receipt line in front of it ("Thank you for
+# contacting us") used to win: "only accepts requests submitted via our form", "must be submitted separately through
+# our portal", "the fastest way ... is through our self-service portal", "requests must originate via the self-service
+# options", "not one of our designated methods". None of these names a link or a button, so the older use_form rule
+# missed them and the request stalled.
+FORM_REDIRECT = (
+    r'\b(?:only )?(?:accepts?|takes?|process(?:es)?) (?:privacy |data |deletion |removal )?requests? '
+    r'(?:that are |which are )?(?:submitted|made|sent|filed) (?:only )?(?:via|through|using|on|at) '
+    r'(?:our|the|its|this) [^.!?]{0,60}\b(?:form|portal|website|page|tool)\b'
+    r'|\b(?:privacy |data |deletion |removal )?requests?(?: for (?:deletion|erasure|removal))? '
+    r'(?:must|should|need to|have to|can only) (?:be )?(?:submitted|made|sent|filed|originate) '
+    r'(?:separately )?(?:via|through|using|on|at) (?:our|the|its|this) [^.!?]{0,60}\b(?:form|portal|website|page|tool|options?)\b'
+    r'|\b(?:this|it|that|your request|the request) (?:must|should|needs? to|has to) be '
+    r'(?:submitted|made|sent|filed) (?:separately )?(?:via|through|using|on|at) '
+    r'(?:our|the|its|this) [^.!?]{0,60}\b(?:form|portal|website|page|tool)\b'
+    r'|\b(?:fastest|easiest|quickest|best|preferred) way\b[^.!?]{0,80}\b(?:is|will be) '
+    r'(?:to use |through |via |by using )?(?:our|the) [^.!?]{0,60}\b(?:portal|form|tool|page)\b'
+    r'|\bnot one of (?:our|the|its) (?:approved|accepted|valid|designated) (?:methods?|channels?|ways?|addresses?)\b'
+)
+
 # What a broker's reply usually means. Checked in this order; the first match wins.
 REPLY_RULES = [
     ('bounced', r'\b(?:undeliverable|delivery (?:status notification|has failed|failed|incomplete)|could ?n[o\']t be delivered|undelivered mail returned|failed permanently|host or domain name not found|address (?:not found|couldn\'?t be found)|mailbox (?:unavailable|not found|is full)|user unknown|no such (?:user|recipient|address)|recipient address rejected|mailer-daemon)\b'),
@@ -74,6 +94,7 @@ REPLY_RULES = [
     # "Complete the Data Subject Rights Request Form here" opens a sentence or a step and tells you to; "we will complete the
     # removal from our portal" is a receipt, so words between "complete the" and "form" count only at the start.
     ('use_form', r'\b(?:web ?form|online form|our form|privacy (?:portal|center|request page)|opt[- ]?out (?:form|page|portal)|submit (?:your|the|a) request (?:through|via|using|at|on)|complete (?:the|our) (?:form|portal)|(?:^|(?<=[.!?:;)] ))complete (?:the|our) (?:[\w-]+ ){1,5}?(?:form|portal)|(?:do|does) not (?:accept|process)[^.!?]{0,60}(?:by|via|through|over) e-?mail|(?:sent|submitted|received) (?:by|via|through) e-?mail (?:are|is) not (?:processed|accepted)|not intended for privacy[- ]related requests|not an? (?:approved|accepted|valid|designated) (?:method|channel|way|address) (?:for|of|to) submit(?:ting)?|not monitored)\b|\b(?:this|the|our) (?:e-?mail address|address|inbox|mailbox)\b[^.!?]{0,40}\b(?:does not|cannot|will not) (?:accept|process|take)\b|\b(?:please|you (?:must|need to|will need to|have to))\b[^.!?]{0,80}\b(?:use|complete|submit|fill (?:in|out))\b[^.!?]{0,60}\b(?<!contact )(?:form|portal|privacy (?:choices|cent(?:er|re)))\b|\b(?:to|can|may) (?:opt[- ]?out|submit (?:a|your) request|exercise your (?:privacy )?rights)\b[^.!?]{0,80}\b(?:visit|go to|use|using)\b|\bplease visit\b[^.!?]{0,80}\b(?:opt[- ]?out|privacy|request)'),
+    ('use_form', FORM_REDIRECT),
     ('refused', r'\b(?:unable to (?:process|verify|honou?r|complete|fulfil)|cannot (?:process|verify|honou?r|complete|fulfil)|can\'?t (?:process|verify)|(?:is|has been|are) (?:denied|declined|rejected)|we (?:deny|decline)|not (?:subject to|covered by|applicable)|does not apply|exempt|(?:only|solely) (?:to|for) residents|will not be (?:taking action|acting) on)\b|\b(?:have|has) not (?:been )?(?:deleted|removed|erased|processed)\b|\bcannot be (?:deleted|removed|erased|processed|completed|honou?red)\b'),
     ('suppressed', SUPPRESSION),
     ('received', r'\b(?:received|receipt of|acknowledge|thank you for (?:contacting|your)|ticket|case (?:number|id)|(?:will|\'ll) (?:respond|review|process|get back|delete|remove|erase)|will be (?:deleted|removed|erased|suppressed|processed|completed)|(?:aim|try|strive) to (?:respond|reply|get back)|request has been (?:successfully )?(?:submitted|logged|created))\b'

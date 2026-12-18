@@ -355,6 +355,32 @@ class ReplyTests(FdbCase):
                      'Please provide additional information.', 'Please send further details.'):
             self.assertEqual(replies.classify(text), 'wants_details', text)
 
+    def test_form_redirects_in_the_passive_are_read(self):
+        # Issue #199: these five redirects name no link or button, so the older use_form rule missed them. A receipt
+        # line in front ("Thank you for contacting us") used to win and leave the request waiting for a reply.
+        redirects = ('Catalist only accepts requests submitted via our Privacy Request Form .',
+                     'This email address is not one of our designated methods for privacy requests.',
+                     'Requests for deletion must be submitted separately through our portal.',
+                     'The fastest way to have your request processed is through our self-service portal.',
+                     'Privacy requests must originate via the self-service options on our website.')
+        for text in redirects:
+            self.assertEqual(replies.classify(text), 'use_form', text)
+            self.assertEqual(replies.classify('Thank you for contacting us. ' + text), 'use_form', text)
+        for text in ('Your request must be submitted through our portal.',
+                     'This must be submitted via our form.'):
+            self.assertEqual(replies.classify(text), 'use_form', text)
+        # A portal that is only mentioned, or a request already submitted, is not a redirect.
+        for text in ('The portal is available at https://example.com.',
+                     'You can also reach us through the portal.',
+                     'Requests submitted through our portal are processed within 30 days.',
+                     'Your request has been submitted through our portal.'):
+            self.assertNotEqual(replies.classify(text), 'use_form', text)
+        # An ID or a verification link beside a form redirect still needs attention.
+        self.assertEqual(replies.classify('Please submit your request through our portal. '
+                                          'We also need a copy of your government-issued ID.'), 'wants_id')
+        self.assertEqual(replies.classify('Please submit your request through our portal. '
+                                          'Click the verification link we sent.'), 'click_link')
+
     def test_a_pointer_to_a_page_stops_where_a_demand_or_a_receipt_starts(self):
         # A receipt that names a form or a portal is still a receipt, and a demand that also points to a page still asks.
         for text, kind in {
