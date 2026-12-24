@@ -423,6 +423,13 @@ NOT_SAID = (r'\b(?:cannot|can ?not|can[\'’]?t|could ?n[o\'’]?t|unable to|not
 CHECK_LATER = r'\byou (?:can|may|will be able to) (?:confirm|verify|check|see) (?:that|whether|if) [^.!?;]{0,120}?\b(?:has|have) been (?:deleted|removed|erased) (?:after|in|within) \d+ (?:business |calendar |working )?(?:hours|days|weeks)\b'
 SALE_ONLY = r'\b(?:do[- ]not[- ](?:sell|share)|opt(?:ed)?[- ]?out of (?:the )?(?:sale|sharing))\b'
 DELETION_WORDS = r'\b(?:delet|eras|remov)'
+# "You have been removed from our mailing list" stops their mail and says nothing of the data they hold and sell. "Removed
+# from our databases and mailing lists" and "from our mailing lists and all other systems" go past the list, and stay done.
+OFF_A_LIST = (r'\b(?:deleted|removed|erased)\b(?:(?!\b(?:from|deleted|removed|erased)\b)[^.!?;,]){0,80}? from '
+              r'(?:(?:our|the|its|their|this|that|any|all|of|company|internal|e-?mail|sms|text|phone|postal|direct|weekly|monthly) ){0,5}?'
+              r'(?:(?:mail(?:ing)?|marketing|e-?mail|contact|distribution|subscri(?:ber|ption)|newsletter|call(?:ing)?|phone|sms|text)(?: e-?mail| mailing)? lists?'
+              r'|newsletters?|marketing (?:e-?mails?|communications?|messages?|materials?|mailings?))\b'
+              r'(?!(?:,| and| or| as well as)[^.!?;]{0,60}?\b(?:systems?|data ?bases?|records|files|servers)\b)')
 LIST_SENTENCE = r'(?<!\d)[.!?;]'
 # "No data was deleted", "it has not been removed": said anywhere in the reply, the deletion did not happen, whatever else it
 # says was "processed". Checked over the whole reply, unlike what is set aside, which takes words out of one sentence.
@@ -610,6 +617,10 @@ def set_aside(kind, flat):
                        if not (re.search(SALE_ONLY, piece) and not re.search(DELETION_WORDS, piece)))
         if re.search(SUPPRESSION, flat) and not re.search(r'\b(?:deleted|removed|erased)\b', flat):
             return ''  # "request completed" alongside a suppression is still only a suppression
+        kept = re.sub(OFF_A_LIST, ' ', flat)
+        if kept != flat and not re.search(DELETION_WORDS, kept):
+            return ''  # and "request completed" alongside a mailing list removal is only that
+        flat = kept
     if kind != 'refused':
         return re.sub(SET_ASIDE[kind], ' ', flat)
     flat = re.sub(DATA_NOT_USED, ' ', re.sub(NONE_REFUSED, ' ', re.sub(IF_NO_ANSWER, ' ', flat)))
