@@ -1658,6 +1658,36 @@ class ReplyTests(FdbCase):
             replies.classify(text)
             self.assertLess(time.time() - began, 20, text[:40])
 
+    def test_replies_from_issues_199_and_279_are_read(self):
+        steps = 'We do not accept privacy requests received via email. Right to Opt-out: 1. Navigate to https://www.x.com/opt-out 2. Enter your name and email, and submit 3. Click the link that was sent to your email'
+        for text, kind in {
+            'As we have no Personal Information such as name, address, or phone number within our systems other than the Mobile Ad ID (MAID), without your original MAID we are unable to confirm if we have ever '
+            'collected information from your device. Please resubmit your request with the Mobile Advertising ID of your device via the privacy request form on our website: https://www.x.com/privacy-request/': 'use_form',
+            '[Request received] To remove your listing, we need the link to your profile page. A search results page is not enough. '
+            "To process this request, please reply with the following for each person you represent: The X profile URL for that person's listing": 'wants_details',
+            'Please reply to this email with your mobile device identifier.': 'wants_details',
+            steps: 'use_form',
+            steps + '. Please click the link below to confirm this request.': 'click_link',
+            'Click the link that was sent to your email.': 'click_link',
+            "We've received your request. The above stated information will be redacted from our website within 5 days. You can confirm that your information has been removed after 5 days.": 'received',
+            'You can confirm that your information has been removed on our website.': 'done',
+            'Your information has been placed on our permanent suppression list.': 'suppressed',
+            'Your information will be placed on our permanent suppression list.': 'unclear',
+            'Your Do Not Sell or Share Request at Example.ai was Resolved. Example.ai resolved your Do Not Sell or Share My Personal Information request.': 'suppressed',
+            'Your right to erasure has been completed.': 'done',
+            'We do not hold any of your data.': 'no_record',
+            'There is no data stored.': 'no_record',
+            'We were not able to find a profile that matched.': 'no_record',
+        }.items():
+            self.assertEqual(replies.classify(text), kind, text)
+        for text in ('Your Do Not Sell request at Example.ai was resolved as denied.', 'Your Do Not Sell request at Example.ai was not resolved.', 'Once we have resolved your Do Not Sell request, we will write to you.',
+                     'There is no data stored in cookies.', 'There is no data stored yet.', 'If there is no data stored, we will tell you.'):
+            self.assertNotIn(replies.classify(text), ('done', 'suppressed', 'no_record'), text)
+        for text in ('1. go to https://x ' * 3000, 'do not sell request at a.b ' * 3000, 'please submit your request ' * 3000, 'you can confirm that it ' * 3000):
+            began = time.time()
+            replies.classify(text)
+            self.assertLess(time.time() - began, 20, text[:40])
+
     def test_a_pointer_to_the_privacy_notice_is_not_their_form(self):
         pointer = 'For additional information about our privacy practices and your privacy rights, please visit our privacy notice: https://x.com/privacy/'
         self.assertEqual(replies.classify('Based on the information you provided, we were unable to accurately locate a matching record in our databases. ' + pointer), 'no_record')
