@@ -459,6 +459,15 @@ python fuck_data_brokers.py letters --match "people"
 python fuck_data_brokers.py skip "advertising"
 ```
 
+- **Pick by type.** Each company has a type, such as people-search, marketing or location, and a note of how it takes an opt-out: by email, on its form, or with the address of your listing. `types` shows them all with counts. A type only narrows the list; companies you must name or switch on still need that. One nobody could settle shows as `unsorted`.
+
+```
+python fuck_data_brokers.py types
+python fuck_data_brokers.py find --type people-search
+python fuck_data_brokers.py find --optout listing
+python fuck_data_brokers.py letters --type people-search
+```
+
 - **Want to avoid all app and platform entries (`app-*`, such as X (Twitter), Discord, Spotify)?** Plain `letters`, `forms` and `auto` already leave them alone, and turning them off stops new letters and forms even with `--match` (requests already sent carry on):
 
 ```
