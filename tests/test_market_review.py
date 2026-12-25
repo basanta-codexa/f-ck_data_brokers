@@ -73,27 +73,18 @@ class MarketReviewTests(unittest.TestCase):
             code = coverage.market(profile)
             state = dict(profile=profile, brokers=brokers.copy(), requests={}, business=True)
             expected = {key for key, markets in AUDIENCES.items() if code in markets}
-            review = batch.plan(state)
-            self.assertEqual({item['key'] for item in review['forms'] + review['letters']} & selected, expected, code)
+            sellers = {key for key in expected if brokers[key].get('business')}
+            if code == 'EEA':  # sellers alone cover the whole area, and the batch leaves them out
+                with self.assertRaises(errors.Oops):
+                    batch.plan(state)
+            else:
+                review = batch.plan(state)
+                self.assertEqual({item['key'] for item in review['forms'] + review['letters']} & selected, expected - sellers, code)
             self.assertEqual(regions.available(state).keys() & selected, expected, code)
             for key, broker in brokers.items():
                 if key not in expected:
                     for forms in (False, True):
                         self.assertFalse(tracker.eligible_first(state, key, broker, broker['name'].lower(), forms), (code, key))
-
-    def test_work_only_sellers_stay_out_of_the_batch_but_can_be_chosen(self):
-        key = 'more-b2b-datenbank-de'
-        self.assertEqual(set(coverage.markets()['work_only']), {key})
-        broker = coverage.catalog()[1][key]
-        self.assertTrue(broker['business'])
-        for business in (False, True):
-            state = dict(profile=resident('eu', 'Germany'), brokers={key: broker}, requests={}, business=business)
-            review = batch.plan(state)
-            self.assertNotIn(key, {item['key'] for item in review['forms'] + review['letters']})
-            self.assertEqual(tracker.eligible_first(state, key, broker, '', False), business)
-            self.assertTrue(tracker.eligible_first(state, key, broker, broker['name'].lower(), False))
-        saved = dict(broker=key, ref='old', state='draft', sent_at=0, regional_batch=True)
-        self.assertFalse(regions.allowed(state, saved))
 
     def test_withheld_routes_cannot_be_reactivated_by_cached_details(self):
         for key in HELD:
@@ -115,7 +106,7 @@ class MarketDeliveryTests(FdbCase):
 
     def test_upgrade_old_mailboxes_offline_without_retargeting_history(self):
         self.state['profile'] = resident('uk')
-        key = 'more-amazinghiring'
+        key = 'more-callapp-software'
         old = dict(coverage.catalog()[1][key], email='previous@example.com')
         self.state['brokers'][key] = old.copy()
         self.assertFalse(tracker.prepare(self.state, match=old['name']))

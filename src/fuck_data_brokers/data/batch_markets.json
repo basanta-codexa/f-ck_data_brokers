@@ -1014,6 +1014,17 @@
         }
       ]
     },
+    "more-b2b-datenbank-de": {
+      "name": "B2B-Datenbank.de",
+      "sources": [
+        {
+          "markets": [
+            "DE"
+          ],
+          "url": "https://www.b2b-datenbank.de/"
+        }
+      ]
+    },
     "more-b2bhint": {
       "name": "B2BHint",
       "sources": [
@@ -4427,9 +4438,6 @@
     }
   },
   "reviewed": "2026-12-22",
-  "work_only": {
-    "more-b2b-datenbank-de": "It sells business addresses and work contacts. Turn on `business` or give its full name to write to it."
-  },
   "withheld": {
     "more-arre-st": "The contact route lists narrow removal conditions. State coverage and a routine opt-out route could not both be verified.",
     "more-classmates-com": "The policy describes US users and state privacy rights. A current general removal destination could not be independently confirmed for those markets.",
