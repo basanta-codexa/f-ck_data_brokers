@@ -488,7 +488,7 @@ One fair point for the brokers: a company with real doubts about who is asking m
 
 It gets the request made properly, answered, chased and escalated. You have to take the broker's word for whether it really deleted you, and the tool says so: it reports "they say deleted", not "deleted".
 
-For a public listing, save its URL privately and check the live page again after the broker's stated processing time. A search engine can keep showing an old snippet after the page disappears.
+For a public listing, save its URL privately and check the live page again after the broker's stated processing time. A search engine can keep showing an old snippet after the page disappears. Bing and Google each take a separate removal request for that leftover result, and a Bing removal also clears DuckDuckGo, which draws on Bing's index: walk-throughs for [Bing](https://www.priviy.com/en/blog/how-to-remove-personal-information-from-bing) and [Google](https://www.priviy.com/en/blog/how-to-remove-personal-information-from-google).
 
 For **UnMask**, [a user reported](https://github.com/gary23w/f-ck_data_brokers/issues/134) that the first request went unanswered and a follow-up with the listing URL worked. They were told to allow 48 hours after confirmation. If your listing is still up, check [UnMask's current privacy options](https://unmask.com/privacy-rights/) before following up. The tool uses the registered contact. It won't forward your details to an address supplied only in a public report.
 
