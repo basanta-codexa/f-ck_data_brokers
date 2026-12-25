@@ -362,13 +362,16 @@ def review_all(review, preview=False):
         if review[key]:
             names = [row['name'] for row in review[key]] if key == 'controls' else review[key]
             print(label + ': ' + ', '.join(names))
+    if review['sellers_left_out']:
+        print('Sellers of work contacts left out (' + str(len(review['sellers_left_out'])) + '): ' + ', '.join(review['sellers_left_out'])
+              + '\n  To include everyone, add --everyone.')
     if len(review['letters']) > 100:
         print('Large batch. Your mailbox may have a daily limit. You can resume with "optout-all".')
     if review['letters']:
         print(tracker.LETTERS_WARNING + ' To exclude a broker, cancel and run "skip NAME" after setup.')
 
 
-def do_optout_all(state, preview=False):
+def do_optout_all(state, preview=False, everyone=False):
     fresh = not state.get('profile')
     if fresh:
         residence = prompts.ask('Where do you live? Enter your country, US state, Quebec or setup location (list for options)')
@@ -388,7 +391,7 @@ def do_optout_all(state, preview=False):
     profile = state['profile']
     place = profile['place']
     if place in ('eu', 'other') and not (profile.get('country') or profile.get('batch_country')):
-        country = prompts.ask('Country for local coverage' + (' (needed for the batch)' if place == 'eu' else ''))
+        country = prompts.ask('Country for local coverage' + (' (needed for most brokers)' if place == 'eu' else ''))
         if country:
             code = coverage.country_names().get(coverage.plain(country))
             if not code:
@@ -400,23 +403,34 @@ def do_optout_all(state, preview=False):
             if not coverage.state_code(state_name):
                 raise errors.Oops(coverage.CHECK)
             profile['batch_state'] = coverage.state_code(state_name)
-    review = batch.plan(state)
+    review = batch.plan(state, everyone)
     review_all(review, preview)
     if preview:
         print('Preview only. Nothing saved or sent.')
         return
-    if not review['letters'] and not any(not item['ref'] for item in review['forms']):
+    def nothing_new():
+        return not review['letters'] and not any(not item['ref'] for item in review['forms'])
+    answer = None
+    if review['sellers_left_out'] and (prompts.can_ask() or not nothing_new()):  # the menu has no flags, so the choice is offered here too
+        more = 'E for everyone, adding the ' + str(len(review['sellers_left_out'])) + (' seller' if len(review['sellers_left_out']) == 1 else ' sellers') + ' of work contacts'
+        rest = ('Enter to leave them out' if nothing_new() else 'S to send these emails and prepare forms, D for drafts and forms only, Enter to cancel'
+                if review['letters'] else 'Y to prepare the form sheets, Enter to cancel')
+        answer = prompts.ask(more + ', ' + rest).lower()
+        if answer in ('e', 'everyone'):
+            answer, review = None, batch.plan(state, True)
+            review_all(review)
+    if nothing_new():
         print('No new requests or unsent first letters.')
         if not fresh:
             print('Remaining steps: ' + pages.write_forms_page(state, place not in regions.PLACES))
         return
     if review['letters']:
-        answer = prompts.ask('S to send these emails and prepare forms, D for drafts and forms only, Enter to cancel').lower()
+        answer = answer if answer is not None else prompts.ask('S to send these emails and prepare forms, D for drafts and forms only, Enter to cancel').lower()
         send = answer in ('s', 'send')
         proceed = send or answer in ('d', 'draft', 'drafts')
     else:
         send = False
-        proceed = prompts.ask('Prepare the form sheets? (y/N)').lower() in ('y', 'yes')
+        proceed = (answer if answer is not None else prompts.ask('Prepare the form sheets? (y/N)').lower()) in ('y', 'yes')
     if not proceed:
         print('Cancelled. Nothing saved or sent.')
         return

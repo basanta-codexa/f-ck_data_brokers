@@ -184,7 +184,7 @@ These records are excluded until both coverage and a request route are establish
 
 ## Sellers of work contacts
 
-The batch leaves these out. Run `business on` to include those your location allows, or choose one by its full name. A few also hold a California, Oregon or Texas registration and stay in that state's batch.
+The batch leaves these out unless you choose otherwise. Run `optout-all --everyone` to include those your location allows, or choose one by its full name. A few also hold a California, Oregon or Texas registration and stay in that state's batch.
 
 * Adresskontor GmbH
 * AllPeople

@@ -15,7 +15,8 @@ TOOLS = [
     ('fdb_optout_all', 'Preview all eligible requests for the saved region, with coverage sources. Show the person the recipients and warning. '
      'Only after their explicit choice, use the returned review code to draft or send those first letters together. '
      'The person completes forms, verification and local controls themselves.',
-     {'action': 'preview (default), draft or send', 'approved': 'Review code for the exact group the person approved',
+     {'action': 'preview (default), draft or send', 'everyone': '"yes" only if the person asks to include sellers of work contacts too (sellers_left_out in the preview). Pass it again with the approved action',
+      'approved': 'Review code for the exact group the person approved',
       'my_number': 'Only their own +852 or +886 number if explicitly supplied for a flagged request. Omit to skip that provider.'}, []),
     ('fdb_status', 'Where things stand: who the person is, how many brokers are known, how many letters are out and what came back.', {}, []),
     ('fdb_setup', 'Save who the person is. Ask for their name, email and legal jurisdiction. Offer the optional fields; never guess any value. place is one of: ' + ', '.join(laws.PLACES) + '.',
@@ -83,7 +84,7 @@ def call_tool(name, args):
 
 
 def regional_batch(state, args):
-    review = batch.plan(state)
+    review = batch.plan(state, str(args.get('everyone', '')).strip().lower() in ('yes', 'true', '1'))
     # Bind a follow-up call to the profile, current recipients and existing drafts shown for review.
     drafts = [state['requests'][r['ref']]['body'] for r in review['letters'] if r['ref']]
     snapshot = json.dumps([state['profile'], review, drafts], sort_keys=True)

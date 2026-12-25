@@ -23,7 +23,8 @@ COMMANDS = [
     ('telecom', 'your phone company in the US or Canada: stop it selling, sharing and marketing with your data', [('text', dict(nargs='?', default='', help='your carrier or brand, such as Bell or Visible; leave out to see them all')),
                                                                                                   ('--phone', dict(default=None, help='the phone number you have with it')), ('--drop', dict(action='store_true', help='it is not yours: write nothing new to it'))]),
     ('optout-all', 'review brokers with documented coverage where you live and send or save together', [
-        ('--preview', dict(action='store_true', help='show destinations and remaining steps without saving or sending'))]),
+        ('--preview', dict(action='store_true', help='show destinations and remaining steps without saving or sending')),
+        ('--everyone', dict(action='store_true', help='also include sellers of work contacts, for this batch only'))]),
     ('control', 'open a reviewed browser control or call instructions for your location', [('name', {})]),
     ('find', 'look through the broker list by name, by type or by how a company takes an opt-out', [('text', dict(nargs='?', default='')), ('--registered', dict(action='store_true', help='only brokers on a government registry, for this run')),
         ('--type', dict(dest='kind', default='', metavar='TYPE', help='only one type of company, for example people-search; run "types" to see them')),
@@ -137,7 +138,7 @@ def run_command(args):
     state = storage.load()
     if args.command == 'optout-all':
         with regional_output(state, force=True):
-            return commands.attempt(lambda: commands.do_optout_all(state, args.preview))
+            return commands.attempt(lambda: commands.do_optout_all(state, args.preview, args.everyone))
     if args.command not in ('brokers', 'auto'):  # these two bring the list up to date themselves, and say what came new
         roster.keep_current(state)
     if args.command == 'setup' and args.simplelogin is not None:
