@@ -81,6 +81,20 @@ class MarketReviewTests(unittest.TestCase):
                     for forms in (False, True):
                         self.assertFalse(tracker.eligible_first(state, key, broker, broker['name'].lower(), forms), (code, key))
 
+    def test_work_only_sellers_stay_out_of_the_batch_but_can_be_chosen(self):
+        key = 'more-b2b-datenbank-de'
+        self.assertEqual(set(coverage.markets()['work_only']), {key})
+        broker = coverage.catalog()[1][key]
+        self.assertTrue(broker['business'])
+        for business in (False, True):
+            state = dict(profile=resident('eu', 'Germany'), brokers={key: broker}, requests={}, business=business)
+            review = batch.plan(state)
+            self.assertNotIn(key, {item['key'] for item in review['forms'] + review['letters']})
+            self.assertEqual(tracker.eligible_first(state, key, broker, '', False), business)
+            self.assertTrue(tracker.eligible_first(state, key, broker, broker['name'].lower(), False))
+        saved = dict(broker=key, ref='old', state='draft', sent_at=0, regional_batch=True)
+        self.assertFalse(regions.allowed(state, saved))
+
     def test_withheld_routes_cannot_be_reactivated_by_cached_details(self):
         for key in HELD:
             broker = coverage.catalog()[1][key]

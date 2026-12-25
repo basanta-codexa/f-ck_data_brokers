@@ -12,13 +12,13 @@ Run `python fuck_data_brokers.py optout-all --preview` to see eligible names, em
 * Missing geographic restrictions never qualify a broker. An EEA-wide preview without a country requires evidence across all 30 countries. The US-wide list requires nationwide coverage. Choosing a state or country adds local entries. **Anywhere else** requires a recognised country or territory. It never means every broker.
 * The source table uses two-letter market codes, plus `US-XX` for a US state or DC and `CA-QC` for Quebec. `CA` means Canada. US nationwide entries apply to states. DC needs its own listing. Market codes, registration IDs and provider names can repeat when the evidence differs.
 
-The review includes **964 distinct service records** across all locations, including 942 available outside the original four markets. A provider can have several routes. The counts below overlap and should not be added together.
+The review includes **963 distinct service records** across all locations, including 941 available outside the original four markets. A provider can have several routes. The counts below overlap and should not be added together.
 
 ## Setup locations
 
 | Location | Emails | Forms | Browser or phone |
 | --- | ---: | ---: | ---: |
-| California | 617 | 29 | 0 |
+| California | 615 | 29 | 0 |
 | Colorado | 9 | 16 | 0 |
 | Connecticut | 9 | 15 | 0 |
 | Delaware | 7 | 14 | 0 |
@@ -31,10 +31,10 @@ The review includes **964 distinct service records** across all locations, inclu
 | Nebraska | 8 | 15 | 0 |
 | New Hampshire | 8 | 16 | 0 |
 | New Jersey | 8 | 18 | 0 |
-| Oregon | 380 | 26 | 0 |
+| Oregon | 378 | 26 | 0 |
 | Rhode Island | 7 | 14 | 0 |
 | Tennessee | 8 | 15 | 0 |
-| Texas | 428 | 25 | 0 |
+| Texas | 425 | 26 | 0 |
 | Utah | 9 | 15 | 0 |
 | Virginia | 9 | 17 | 0 |
 | Another US state (without further detail) | 7 | 14 | 0 |
@@ -147,8 +147,8 @@ Use a full state name or a code such as `US-OH`.
 | Denmark | 5 | 5 | 0 |
 | Estonia | 2 | 1 | 0 |
 | Finland | 5 | 5 | 0 |
-| France | 25 | 6 | 0 |
-| Germany | 21 | 6 | 0 |
+| France | 27 | 6 | 0 |
+| Germany | 20 | 6 | 0 |
 | Greece | 3 | 3 | 0 |
 | Hungary | 3 | 3 | 0 |
 | Iceland | 4 | 1 | 0 |
@@ -181,5 +181,11 @@ These records are excluded until both coverage and a request route are establish
 * **PropertyIQ** — The removal form works, but the service advertises millions of US properties without specifying coverage by state or all 50 states.
 * **Wyty** — The removal page returned a certificate error. State coverage also remains unconfirmed.
 * **zeotap GmbH** — The old CDP contact stays separate. Use the verified Zeotap Data GmbH route only for its five audience markets.
+
+## Only when you turn on work contacts
+
+The batch leaves these sellers of work contacts out.
+
+* **B2B-Datenbank.de** — It sells business addresses and work contacts. Turn on `business` or give its full name to write to it.
 
 To update the table after reviewing sources, run `python docs/build_batch_coverage.py`. Use `--check` to compare without writing.

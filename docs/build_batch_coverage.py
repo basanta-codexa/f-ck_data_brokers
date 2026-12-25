@@ -38,8 +38,11 @@ def sources():
     for place, code in regions.PLACES.items():
         for key, row in regions.reviewed(place).items():
             line(key, row, code.upper(), row['evidence'], note=row['category'])
+    work_only = coverage.markets()['work_only']
+    if covered & set(work_only):
+        raise ValueError('A work-only broker is still in the batch.')
     withheld = {key: b['name'].strip() for key, b in usable.items()
-                if key not in covered and not key.startswith(('tel-', 'app-'))}
+                if key not in covered and key not in work_only and not key.startswith(('tel-', 'app-'))}
     if set(withheld) != set(coverage.markets()['withheld']):
         raise ValueError('Update the market review for excluded brokers.')
     return out.getvalue(), outside, len(covered), withheld
@@ -93,6 +96,9 @@ Run `python fuck_data_brokers.py optout-all --preview` to see eligible names, em
     body += '\n## Still outside the batch\n\nThese records are excluded until both coverage and a request route are established.\n\n'
     for key, name in sorted(withheld.items(), key=lambda pair: pair[1].casefold()):
         body += '* **' + name + '** — ' + coverage.markets()['withheld'][key] + '\n'
+    body += '\n## Only when you turn on work contacts\n\nThe batch leaves these sellers of work contacts out.\n\n'
+    for key, why in coverage.markets()['work_only'].items():
+        body += '* **' + coverage.catalog()[1][key]['name'] + '** — ' + why + '\n'
     return body + '\nTo update the table after reviewing sources, run `python docs/build_batch_coverage.py`. Use `--check` to compare without writing.\n'
 
 
