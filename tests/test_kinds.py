@@ -50,6 +50,11 @@ class KindsTests(FdbCase):
             if broker.get('business'):
                 self.assertEqual(kinds.kind(key, broker), 'work-contacts', key)
 
+    def test_flags_that_were_read_again(self):
+        self.assertNotIn('business', self.bundled['more-amazinghiring'], 'it builds profiles of people from public sources, not only of their job')
+        for key in ('more-bedirect-kg', 'more-rb-information-services'):
+            self.assertTrue(self.bundled[key]['business'], key + ' says it serves business customers only')
+
     def test_a_type_narrows_and_never_opens_a_door(self):
         made = tracker.prepare(self.state, kind='work-contacts')
         self.assertEqual({r['broker'] for r in made}, {'ca-1052'}, 'a seller of work contacts off the registries waits for "business on"')

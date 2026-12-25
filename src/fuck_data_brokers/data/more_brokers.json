@@ -102,7 +102,8 @@
    "only": [
     "eu"
    ],
-   "checked": "2026-12-02"
+   "business": true,
+   "checked": "2026-12-25"
   },
   {
    "name": "BigDataCorp",
@@ -751,7 +752,8 @@
    "only": [
     "eu"
    ],
-   "checked": "2026-12-02"
+   "business": true,
+   "checked": "2026-12-25"
   },
   {
    "name": "Reverse Australia",
@@ -2361,8 +2363,7 @@
    "website": "https://amazinghiring.com",
    "rights_url": "https://amazinghiring.com/gdpr-form",
    "evidence": "https://amazinghiring.com/privacy-policy",
-   "checked": "2026-12-21",
-   "business": true
+   "checked": "2026-12-25"
   },
   {
    "name": "B2B-Datenbank.de",
