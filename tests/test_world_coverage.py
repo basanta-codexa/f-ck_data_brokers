@@ -82,6 +82,10 @@ class WorldEvidenceTests(unittest.TestCase):
                 self.assertTrue(row['email'] or addresses.form_url(row).startswith('https://'))
                 self.assertTrue(row['evidence'].startswith('https://'))
 
+    def test_state_names_keep_small_words_in_lower_case(self):
+        self.assertEqual(coverage.label('US-DC'), 'District of Columbia')
+        self.assertEqual(coverage.label('US-WV'), 'West Virginia')
+
     def test_state_and_country_boundaries(self):
         def names(where):
             return {row['name'] for row in coverage.reviewed(where).values()}
