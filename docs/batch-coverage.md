@@ -132,7 +132,7 @@ Use a full state name or a code such as `US-OH`.
 | West Virginia | 8 | 14 | 0 |
 | Wisconsin | 8 | 14 | 0 |
 | Wyoming | 8 | 14 | 0 |
-| District Of Columbia | 3 | 8 | 0 |
+| District of Columbia | 3 | 8 | 0 |
 
 ## EEA countries
 
