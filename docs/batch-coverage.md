@@ -12,13 +12,13 @@ Run `python fuck_data_brokers.py optout-all --preview` to see eligible names, em
 * Missing geographic restrictions never qualify a broker. An EEA-wide preview without a country requires evidence across all 30 countries. The US-wide list requires nationwide coverage. Choosing a state or country adds local entries. **Anywhere else** requires a recognised country or territory. It never means every broker.
 * The source table uses two-letter market codes, plus `US-XX` for a US state or DC and `CA-QC` for Quebec. `CA` means Canada. US nationwide entries apply to states. DC needs its own listing. Market codes, registration IDs and provider names can repeat when the evidence differs.
 
-The review includes **927 distinct service records** across all locations, including 910 available outside the original four markets. A provider can have several routes. The counts below overlap and should not be added together.
+The review includes **926 distinct service records** across all locations, including 909 available outside the original four markets. A provider can have several routes. The counts below overlap and should not be added together.
 
 ## Setup locations
 
 | Location | Emails | Forms | Browser or phone |
 | --- | ---: | ---: | ---: |
-| California | 615 | 28 | 0 |
+| California | 614 | 28 | 0 |
 | Colorado | 9 | 15 | 0 |
 | Connecticut | 9 | 14 | 0 |
 | Delaware | 7 | 13 | 0 |
@@ -31,10 +31,10 @@ The review includes **927 distinct service records** across all locations, inclu
 | Nebraska | 8 | 14 | 0 |
 | New Hampshire | 8 | 15 | 0 |
 | New Jersey | 8 | 17 | 0 |
-| Oregon | 378 | 25 | 0 |
+| Oregon | 377 | 25 | 0 |
 | Rhode Island | 7 | 13 | 0 |
 | Tennessee | 8 | 14 | 0 |
-| Texas | 425 | 25 | 0 |
+| Texas | 424 | 25 | 0 |
 | Utah | 9 | 14 | 0 |
 | Virginia | 9 | 16 | 0 |
 | Another US state (without further detail) | 7 | 13 | 0 |
